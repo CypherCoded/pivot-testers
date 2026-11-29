@@ -199,6 +199,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Source-repo token present?
+        run: echo "SOURCE_REPO_TOKEN set=${{ secrets.SOURCE_REPO_TOKEN != '' }}"
       - uses: actions/checkout@v4
         if: inputs.source_repo != ''
         with:
