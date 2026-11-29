@@ -13,8 +13,9 @@ ROOT=${GITHUB_WORKSPACE:-$PWD}; LOG="$ROOT/results/build-ios.log"; mkdir -p "$RO
 SUM=${GITHUB_STEP_SUMMARY:-/dev/stderr}
 die() {
   { echo "### Pivot iOS build failed at: $1"; echo; echo '```'
-    grep -E "error:|fatal error|Command .* failed|xcodebuild: error|BUILD FAILED" "$LOG" | grep -v "warning:" | sort -u | head -25
-    echo '```'; } >>"$SUM"
+    grep -E "error:|fatal error|Command .* failed|xcodebuild: error|BUILD FAILED|No such module|Unable to find" "$LOG" | grep -v "warning:" | sort -u | head -40
+    echo '```'; } | tee -a "$SUM" > "$ROOT/results/pivot-build-errors.txt"
+  tail -40 "$LOG" >> "$ROOT/results/pivot-build-errors.txt"
   echo "::error::Pivot iOS build failed at: $1"
   exit 1
 }
