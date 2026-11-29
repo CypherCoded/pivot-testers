@@ -41,9 +41,6 @@ on:
       ios_app_path:
         description: Path of the Simulator .app produced by ios_build
         default: "build-out/Pivot.app"
-      launch_args:
-        description: "Launch arguments for the app (Pivot Debug build: -PivotScreen home skips sign-in with demo data, -PivotQuiet stops surprise sheets; empty = fresh onboarding)"
-        default: "-PivotScreen home -PivotQuiet"
       build_args:
         description: "Extra arguments for the automatic build, both platforms: --dart-define=API_URL=https://... for Flutter, Gradle and xcodebuild arguments for the others. Public on a public repo: put keys in the BUILD_ARGS secret"
         default: ""
@@ -340,7 +337,8 @@ jobs:
           LOCALE: ${{ matrix.locale }}
           GEO: ${{ matrix.geo }}
           APP_ID: ${{ inputs.app_id }}
-          LAUNCH_ARGS: ${{ inputs.launch_args }}
+          # Pivot: repo variable PIVOT_LAUNCH_ARGS (Settings > Variables). Default = demo Home, no sign-in; set it to "none" for fresh onboarding.
+          LAUNCH_ARGS: ${{ vars.PIVOT_LAUNCH_ARGS == 'none' && '' || (vars.PIVOT_LAUNCH_ARGS || '-PivotScreen home -PivotQuiet') }}
           TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
           BRIEF: ${{ inputs.bug_report != '' && inputs.brief == 'AGENT_BRIEF.md' && 'briefs/reproduce.md' || inputs.brief }}
@@ -471,7 +469,8 @@ jobs:
           LOCALE: ${{ matrix.locale }}
           GEO: ${{ matrix.geo }}
           APP_ID: ${{ inputs.app_id }}
-          LAUNCH_ARGS: ${{ inputs.launch_args }}
+          # Pivot: repo variable PIVOT_LAUNCH_ARGS (Settings > Variables). Default = demo Home, no sign-in; set it to "none" for fresh onboarding.
+          LAUNCH_ARGS: ${{ vars.PIVOT_LAUNCH_ARGS == 'none' && '' || (vars.PIVOT_LAUNCH_ARGS || '-PivotScreen home -PivotQuiet') }}
           TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
           BRIEF: ${{ inputs.bug_report != '' && inputs.brief == 'AGENT_BRIEF.md' && 'briefs/reproduce.md' || inputs.brief }}

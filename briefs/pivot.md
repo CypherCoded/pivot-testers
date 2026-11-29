@@ -19,7 +19,7 @@ The tab bar is a floating "Liquid Glass" bar: Home · Plan · [centre Log button
   demo data (user "Alex", 24) and **no sign-in**. Onboarding was skipped. Server features
   (AI coach, meal scans, workout builder) have no account behind them: when they fail, report
   HOW they fail (clear message vs spinner forever vs crash), not that they fail.
-- No flags: the app starts on the Welcome screen. Go through onboarding fully. Use the test
+- No flags (repo variable PIVOT_LAUNCH_ARGS=none): the app starts on the Welcome screen. Go through onboarding fully. Use the test
   e-mail pattern from your persona; the e-mail code will never arrive, so test the code
   screen's error handling and the "I already have an account" path, then stop onboarding there
   unless you were given sign-in credentials in your mission line.
