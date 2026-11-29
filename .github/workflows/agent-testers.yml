@@ -135,6 +135,8 @@ jobs:
       apk_sha256: ${{ steps.built.outputs.apk_sha256 }}
     steps:
       - uses: actions/checkout@v4
+      - name: Source-repo token present?
+        run: echo "SOURCE_REPO_TOKEN set=${{ secrets.SOURCE_REPO_TOKEN != '' }}"
       - uses: actions/checkout@v4
         id: app_source
         if: inputs.source_repo != ''
