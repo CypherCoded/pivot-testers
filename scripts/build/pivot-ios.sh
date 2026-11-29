@@ -37,7 +37,7 @@ xcodegen generate >>"$LOG" 2>&1 || die "xcodegen generate"
 step "xcodebuild"
 # shellcheck disable=SC2206
 ARGS=(${BUILD_ARGS_SECRET:-} ${BUILD_ARGS:-})
-xcodebuild -project Pivot.xcodeproj -scheme Pivot -configuration Debug -sdk iphonesimulator \
+xcodebuild -project Pivot.xcodeproj -scheme Pivot -configuration Debug \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath "${RUNNER_TEMP:-/tmp}/dd" \
   -skipPackagePluginValidation -skipMacroValidation \
   EXCLUDED_ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
