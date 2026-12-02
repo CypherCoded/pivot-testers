@@ -47,10 +47,22 @@ img = color_filter.apply(Image.open(raw).convert("RGB"))
 memo = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "width_points"
 root = tree[0] if isinstance(tree, list) and tree else tree
 wpt = int((root.get("frame") or {}).get("width", 0)) if isinstance(root, dict) else 0
-if wpt >= 300 and img.size[0] % wpt == 0:
+app_w = wpt
+if os.environ.get("SCREEN_CALIBRATE") == "1":
+    # Called by run_agent.sh BEFORE the app is launched: the front app is SpringBoard, whose
+    # root frame is the whole screen in points. That width is what axe taps in, and it never
+    # changes for the device, so it is memoised and trusted from then on. An iPhone app on an
+    # iPad (compatibility window) reports a narrower frame, which used to shrink the image too
+    # far and sent every tap to the wrong place.
+    if wpt >= 300 and img.size[0] % wpt == 0:
+        memo.write_text(str(wpt))
+compat = False
+if memo.exists():
+    screen_w = int(memo.read_text())
+    compat = 0 < app_w < screen_w - 10
+    wpt = screen_w
+elif wpt >= 300 and img.size[0] % wpt == 0:
     memo.write_text(str(wpt))           # app in front: trust its frame
-elif memo.exists():
-    wpt = int(memo.read_text())         # system alert / home screen: reuse
 else:
     wpt = img.size[0] // 3
 scale = img.size[0] / wpt
@@ -58,17 +70,22 @@ hpt = img.size[1] / scale
 img.resize((round(img.size[0] / scale), round(hpt))).save(out / f"{nn}.png")
 raw.unlink()
 print(f"screenshot: {out}/{nn}.png ({wpt}x{round(hpt)} points; positions on the image = positions to tap)")
+if compat:
+    print(f"NOTE: iPad compatibility window ({app_w} pt wide app inside a {wpt} pt screen). The element centres "
+          "below are in the APP's own coordinates and must NOT be tapped as they are: read the position of "
+          "the element on the image instead and tap that. Only the image is in screen points.")
 seen = set()
 for kind, label, value, f in els:
     if kind in ("Application", "Window", "ScrollBar") or f.get("width", 0) <= 0:
         continue
     cx, cy = round(f["x"] + f["width"] / 2), round(f["y"] + f["height"] / 2)
-    if not (0 <= cx <= wpt and 0 <= cy <= hpt) or (label, value, cx, cy) in seen:
+    if not (0 <= cx <= (app_w if compat else wpt) and 0 <= cy <= hpt) or (label, value, cx, cy) in seen:
         continue
     seen.add((label, value, cx, cy))
     name = "field" if "Field" in kind or kind == "TextArea" else ("button" if kind in ("Button", "Link", "Switch", "Cell", "Tab") else "text")
     extra = f" value \"{value[:40]}\"" if value and value != label else ""
-    print(f"- {name} \"{(label or value)[:70]}\"{extra} centre=({cx},{cy})")
+    where = "app-local" if compat else "centre"
+    print(f"- {name} \"{(label or value)[:70]}\"{extra} {where}=({cx},{cy})")
 try:
     check = a11y.ios(tree, wpt, hpt)
     if check:

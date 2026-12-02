@@ -419,5 +419,145 @@
       "theme": "light",
       "increase_contrast": true
     }
+  },
+  {
+    "id": "ellie",
+    "platform": "ios",
+    "profile": "Sixth-former, 18, UK, the target user: first time in the app, no patience for setup, expects it to just work.",
+    "goal": "Real first launch: go through the whole onboarding, try the e-mail code screen's error handling, then sign in with the test account from your mission line and set up your first day (plan, one food log, one workout).",
+    "locale": "en-GB",
+    "geo": [
+      51.5072,
+      -0.1276
+    ],
+    "launch_args": "",
+    "device": {
+      "simulator": "iPhone 17",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    }
+  },
+  {
+    "id": "dex",
+    "platform": "ios",
+    "profile": "QA engineer, 29, en-GB, tries to break software for a living: double taps, backgrounding mid-sheet, 500-character strings, emoji, empty input, rapid tab switching.",
+    "goal": "Break it: every text field gets empty, 500 characters, emoji and a newline; every sheet gets backgrounded and resumed while open; every primary button gets a fast double tap. Record exactly what each odd input did.",
+    "locale": "en-GB",
+    "geo": [
+      53.4808,
+      -2.2426
+    ],
+    "device": {
+      "simulator": "iPhone 17 Pro",
+      "ios": 26,
+      "text_size": "medium",
+      "theme": "dark"
+    }
+  },
+  {
+    "id": "priya",
+    "platform": "ios",
+    "profile": "Nutrition student, 22, en-IN, logs every meal, checks calories and macros against what she typed.",
+    "goal": "Food only: Sprout setup (both Skip and completing it: does the calorie goal change?), diary day view, search with results and with none, quick add, portion editing, the health score, barcode and photo up to the camera permission, then check that every number on Home, Food and the ring agrees.",
+    "locale": "en-IN",
+    "geo": [
+      19.076,
+      72.8777
+    ],
+    "device": {
+      "simulator": "iPhone 16e",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    }
+  },
+  {
+    "id": "marcus",
+    "platform": "ios",
+    "profile": "Powerlifter, 34, en-US, logs 20+ sets a session, trusts nothing he has not seen saved.",
+    "goal": "Train only: start from a template, add an exercise, log sets, tick some and leave some unticked, Finish and try BOTH 'Mark them done' and 'Discard them' in two workouts, then check History, PRs and XP for every set you logged. Background and resume mid-workout.",
+    "locale": "en-US",
+    "geo": [
+      34.0522,
+      -118.2437
+    ],
+    "device": {
+      "simulator": "iPhone 17 Pro Max",
+      "ios": 26,
+      "text_size": "extra-large",
+      "theme": "dark"
+    }
+  },
+  {
+    "id": "hana",
+    "platform": "ios",
+    "profile": "Teacher, 27, en-GB, red-green colour blind, uses the phone blocker to get through marking.",
+    "goal": "Focus and Block: start a focus session, block apps up to the Screen Time permission, Sage's screens, and report anything that is told apart only by colour (rings, states, ticks).",
+    "locale": "en-GB",
+    "geo": [
+      55.9533,
+      -3.1883
+    ],
+    "device": {
+      "simulator": "iPhone Air",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light",
+      "color_filter": "deuteranopia"
+    }
+  },
+  {
+    "id": "omar",
+    "platform": "ios",
+    "profile": "Privacy-conscious civil servant, 38, en-GB, reads settings pages fully before using an app.",
+    "goal": "You and Settings only: profile, units, notifications, Privacy & data, Help / replay the tour, Pro / Manage subscription, the paywall, the one-time offer after closing it, Restore purchases, and Delete account up to (not including) the final confirmation. Check every toggle really changes something.",
+    "locale": "en-GB",
+    "geo": [
+      52.4862,
+      -1.8904
+    ],
+    "device": {
+      "simulator": "iPhone SE (3rd generation)",
+      "ios": 26,
+      "text_size": "extra-extra-large",
+      "theme": "light"
+    }
+  },
+  {
+    "id": "lea",
+    "platform": "ios",
+    "profile": "Nurse on shifts, 31, de-DE, plans her day in the app, large accessibility text, reduce motion on.",
+    "goal": "Plan only: open the full plan, every day of the week strip, open and tick tasks, add tasks with long German names, snooze, reorder or remove if offered, and check that Home's preview and Plan always agree.",
+    "locale": "de-DE",
+    "geo": [
+      48.1351,
+      11.582
+    ],
+    "device": {
+      "simulator": "iPhone 17",
+      "ios": 26,
+      "text_size": "accessibility-large",
+      "theme": "dark",
+      "reduce_motion": true
+    }
+  },
+  {
+    "id": "kofi",
+    "platform": "ios",
+    "profile": "Student, 21, en-GB, only owns an iPad, default text size, patient and methodical.",
+    "goal": "iPad re-check: calibrate taps first (one tap on a visible button, confirm it worked), then Home (does it render? does it scroll?), close every badge and character sheet with its own button, Plan, Train to a summary, the paywall, and background/return.",
+    "locale": "en-GB",
+    "geo": [
+      51.4545,
+      -2.5879
+    ],
+    "actions": 70,
+    "device": {
+      "simulator": "iPad (A16)",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    }
   }
 ]

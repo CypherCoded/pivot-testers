@@ -33,6 +33,18 @@ BID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist" 2
 if [ -n "$BID" ] && [ "$BID" != "$APP_ID" ]; then echo "Bundle id read from the app (differs from app_id)"; APP_ID=$BID; fi
 export APP_ID
 case "$APP_ID" in ""|*[!A-Za-z0-9._-]*) echo "::error::invalid bundle id from the app or app_id: refusing to launch it"; exit 1 ;; esac
+# Pivot: per-persona overrides from personas.json. "launch_args" replaces LAUNCH_ARGS for that
+# persona ("" = real onboarding from the Welcome screen); "actions" replaces the action budget.
+eval "$(python3 - "$PERSONA" <<'PY'
+import json, shlex, sys
+p = next((x for x in json.load(open("personas.json", encoding="utf-8")) if x.get("id") == sys.argv[1]), {})
+if "launch_args" in p: print("LAUNCH_ARGS=" + shlex.quote(str(p["launch_args"])))
+if "actions" in p: print("ACTION_BUDGET=" + shlex.quote(str(p["actions"])))
+PY
+)"
+ACTION_BUDGET="${ACTION_BUDGET:-30}"; export ACTION_BUDGET
+# Screen width in points, measured on SpringBoard before the app is in front (see screen.py)
+SCREEN_CALIBRATE=1 python3 scripts/ios/screen.py "$RUNNER_TEMP/warmup" 00 >/dev/null 2>&1 || true
 # Pivot: Debug launch flags (-PivotScreen home seeds demo data and skips sign-in). Word-split on purpose.
 # shellcheck disable=SC2086
 xcrun simctl launch "$UDID" "$APP_ID" ${LAUNCH_ARGS:-}; sleep 8
@@ -41,8 +53,8 @@ LOGIN=""
 if [ -n "${TEST_EMAIL:-}" ] && [ -n "${TEST_PASSWORD:-}" ]; then
   LOGIN=" If the app asks you to sign in, use 'I already have an account' > 'Continue with email' > e-mail $TEST_EMAIL; a password field appears for this account: password $TEST_PASSWORD. Never write these credentials in your report or screenshots' notes."
 fi
-# First capture stores the screen width in points for gesture.sh
-python3 scripts/ios/screen.py "$RUNNER_TEMP/warmup" 00 >/dev/null 2>&1 || true
+# Second capture with the app in front (fallback memo on devices where calibration failed)
+python3 scripts/ios/screen.py "$RUNNER_TEMP/warmup" 01 >/dev/null 2>&1 || true
 # Optional screen recording, kept in results/ (encrypted like the rest)
 REC=""
 if [ "${RECORD_VIDEO:-false}" = true ]; then
@@ -53,8 +65,8 @@ if [ "${RECORD_VIDEO:-false}" = true ]; then
 fi
 # The agent (another model API if llm_base_url is set)
 source scripts/llm_env.sh || exit 1
-claude -p "Read $BRIEF and personas.json, then do the mission until the final report. PERSONA=$PERSONA PLATFORM=ios APP_ID=$APP_ID. Device: $DEVICE, text size ${TEXT_SIZE:-large}, theme ${THEME:-light}${A11Y}, language $LOCALE.${LOGIN} Launch flags in use: ${LAUNCH_ARGS:-none}. The simulator is already booted and the tools find it on their own (UDID is set): use the commands of the brief directly. Report anything that does not fit this screen (cut text, off-screen buttons, under the notch or home bar, broken layout)." \
-  --model "${MODEL:-sonnet}" --max-turns 400 --output-format json \
+claude -p "Read $BRIEF and personas.json, then do the mission until the final report. PERSONA=$PERSONA PLATFORM=ios APP_ID=$APP_ID. Device: $DEVICE, text size ${TEXT_SIZE:-large}, theme ${THEME:-light}${A11Y}, language $LOCALE.${LOGIN} Launch flags in use: ${LAUNCH_ARGS:-none}. Action budget for this run: about ${ACTION_BUDGET} actions (this replaces the 30 in AGENT_BRIEF.md). The simulator is already booted and the tools find it on their own (UDID is set): use the commands of the brief directly. Report anything that does not fit this screen (cut text, off-screen buttons, under the notch or home bar, broken layout)." \
+  --model "${MODEL:-sonnet}" --max-turns "${MAX_TURNS:-900}" --output-format json \
   --allowedTools "Bash(bash scripts/ios/gesture.sh:*),Bash(python3 scripts/ios/screen.py:*),Bash(python3 scripts/ios/type.py:*),Bash(sleep:*),Bash(ls:*),Bash(mkdir:*),Read(AGENT_BRIEF.md),Read(briefs/**),Read(personas.json),Read(bug_report.md),Read(results/**),Write(./results/**),Edit(./results/**)" \
   > results/agent-output.json 2> results/agent-errors.txt
 CODE=$?
