@@ -23,7 +23,7 @@ as a bug, but do report it if you cannot reach Plan at all.
 
 ## How the app was launched for you
 - Launch flags are printed in your mission line (`Launch flags in use: ...`).
-- `-PivotScreen home -PivotQuiet`: the app opened straight on Home with two weeks of demo data
+- `-PivotScreen home -PivotQuiet 1`: the app opened straight on Home with two weeks of demo data
   (user "Alex", 24) and **no sign-in**. Onboarding was skipped. Server features (AI coach, meal
   scans, workout builder) have no account behind them: when they fail, report HOW they fail
   (clear message vs spinner forever vs crash), not that they fail. `-PivotQuiet` is meant to
