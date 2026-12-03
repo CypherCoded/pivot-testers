@@ -77,7 +77,7 @@ jobs:
           TEST_RUNNER_CRAWL_ARGS: ${{ matrix.args }}
           TEST_RUNNER_CRAWL_SCREENS: ${{ inputs.screens }}
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           OUT="$GITHUB_WORKSPACE/results"; mkdir -p "$OUT/crawl"
           export TEST_RUNNER_CRAWL_ROOT="$OUT/crawl"
           command -v xcodegen >/dev/null || brew install -q xcodegen >"$OUT/build.log" 2>&1
@@ -94,6 +94,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO "${ARGS[@]}" >"$OUT/xcodebuild-test.log" 2>&1
           code=$?
           echo "xcodebuild test exit $code after $(( $(date +%s) - start )) s on $DEVICE" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$code" != 0 ]; then
+            # Compiler errors and the crawler's own failure lines only (same as the build job shows).
+            grep -E "error:|BUILD FAILED|TEST FAILED|Test Case .*failed|\*\* .* \*\*|Testing failed|Unable to|Early unexpected exit|crashed" "$OUT/xcodebuild-test.log" \
+              | grep -v "warning:" | sort -u | head -30 | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           # Counts only (no labels or screenshots) are safe to show on the public run page.
           f="$OUT/crawl/${{ matrix.id }}/crawl.tsv"
           if [ -f "$f" ]; then
