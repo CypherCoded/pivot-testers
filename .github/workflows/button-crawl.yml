@@ -1,0 +1,109 @@
+# Presses every button on every Pivot screen, on several phones, text sizes and network
+# speeds, and records what each press did and how long the screen took to change.
+# No model is used (plain XCUITest), so it costs runner minutes only.
+# Results (crawl.tsv + a screenshot per press) are encrypted like the agent testers' results:
+#   bash scripts/collect.sh <run id>
+name: Button crawl
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or SHA of CypherCoded/pivot-ios
+        default: qa/crawl-parallel
+      configs:
+        description: "Comma-separated config ids to run (empty = all): 17pro_default, 16e_ax5, air_xxxl_dark, promax_xs_offline, ipadmini_large_slow, 17_axl_slow"
+        default: ""
+      screens:
+        description: Screens to crawl (DebugScreen names)
+        default: "home,plan,you,settings,food,diary,addfood,foodsetup,foodreports,focus,block,island,streak,paywall,measure,exercise,gym,scan,fairuse,history,workout,logger,summary"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env: { WANT: "${{ inputs.configs }}" }
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          all_ = [
+            {"id": "17pro_default",       "model": "iPhone 17 Pro",       "args": ""},
+            {"id": "16e_ax5",             "model": "iPhone 16e",          "args": "-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL"},
+            {"id": "air_xxxl_dark",       "model": "iPhone Air",          "args": "-UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -PivotDark YES"},
+            {"id": "promax_xs_offline",   "model": "iPhone 17 Pro Max",   "args": "-UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS -PivotNet offline"},
+            {"id": "ipadmini_large_slow", "model": "iPad mini (A17 Pro)", "args": "-PivotNet slow"},
+            {"id": "17_axl_slow",         "model": "iPhone 17",           "args": "-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL -PivotNet slow -PivotDark YES"},
+          ]
+          want = [w.strip() for w in os.environ["WANT"].split(",") if w.strip()]
+          pick = [c for c in all_ if not want or c["id"] in want]
+          print("matrix=" + json.dumps({"include": pick}))
+          EOF
+
+  crawl:
+    needs: plan
+    runs-on: macos-26
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: crawl (${{ matrix.id }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: CypherCoded/pivot-ios
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: src
+          persist-credentials: false
+      - name: Latest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - name: Simulator
+        env: { MODEL: "${{ matrix.model }}" }
+        run: python3 scripts/ios/create_sim.py "$MODEL" 26 | tee -a "$GITHUB_ENV"
+      - name: Crawl (log kept private)
+        working-directory: src
+        env:
+          BUILD_ARGS_SECRET: ${{ secrets.BUILD_ARGS }}
+          TEST_RUNNER_CRAWL_DIR: ${{ matrix.id }}
+          TEST_RUNNER_CRAWL_ARGS: ${{ matrix.args }}
+          TEST_RUNNER_CRAWL_SCREENS: ${{ inputs.screens }}
+        run: |
+          set -uo pipefail
+          OUT="$GITHUB_WORKSPACE/results"; mkdir -p "$OUT/crawl"
+          export TEST_RUNNER_CRAWL_ROOT="$OUT/crawl"
+          command -v xcodegen >/dev/null || brew install -q xcodegen >"$OUT/build.log" 2>&1
+          [ -f Config/Secrets.xcconfig ] || cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
+          xcodegen generate >>"$OUT/build.log" 2>&1
+          xcrun simctl boot "$UDID" || true
+          # shellcheck disable=SC2206
+          ARGS=(${BUILD_ARGS_SECRET:-})
+          start=$(date +%s)
+          xcodebuild test -project Pivot.xcodeproj -scheme Pivot -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -only-testing:PivotUITests/ButtonCrawlTests/testCrawl \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO "${ARGS[@]}" >"$OUT/xcodebuild-test.log" 2>&1
+          code=$?
+          echo "xcodebuild test exit $code after $(( $(date +%s) - start )) s on $DEVICE" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Counts only (no labels or screenshots) are safe to show on the public run page.
+          f="$OUT/crawl/${{ matrix.id }}/crawl.tsv"
+          if [ -f "$f" ]; then
+            awk -F'\t' '!/^#/ && $4 != "" { n[$4]++ } END { for (k in n) printf "%s: %d\n", k, n[k] }' "$f" | sort | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "no crawl.tsv" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
+      - name: Encrypt results
+        if: always()
+        run: bash scripts/encrypt_results.sh "crawl-${{ matrix.id }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "results-crawl-${{ matrix.id }}", path: results.enc/, retention-days: 14 }
