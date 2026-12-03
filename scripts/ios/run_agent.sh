@@ -40,18 +40,24 @@ import json, shlex, sys
 p = next((x for x in json.load(open("personas.json", encoding="utf-8")) if x.get("id") == sys.argv[1]), {})
 if "launch_args" in p: print("LAUNCH_ARGS=" + shlex.quote(str(p["launch_args"])))
 if "actions" in p: print("ACTION_BUDGET=" + shlex.quote(str(p["actions"])))
+if "network" in p: print("NETWORK=" + shlex.quote(str(p["network"])))
+print("SIGN_IN=" + ("1" if p.get("sign_in") else "0"))
 PY
 )"
 ACTION_BUDGET="${ACTION_BUDGET:-30}"; export ACTION_BUDGET
 # Screen width in points, measured on SpringBoard before the app is in front (see screen.py)
 SCREEN_CALIBRATE=1 python3 scripts/ios/screen.py "$RUNNER_TEMP/warmup" 00 >/dev/null 2>&1 || true
+# Pivot: a persona can start offline or on a slow link ("network": "off" | "slow"); "midway" starts normal and the
+# brief tells the agent to cut it with scripts/ios/network.sh during the run.
+case "${NETWORK:-}" in off|slow) bash scripts/ios/network.sh "$NETWORK" ;; esac
 # Pivot: Debug launch flags (-PivotScreen home seeds demo data and skips sign-in). Word-split on purpose.
 # shellcheck disable=SC2086
 xcrun simctl launch "$UDID" "$APP_ID" ${LAUNCH_ARGS:-}; sleep 8
 RELAUNCH_ARGS="${LAUNCH_ARGS:-}"; export RELAUNCH_ARGS
 LOGIN=""
-if [ -n "${TEST_EMAIL:-}" ] && [ -n "${TEST_PASSWORD:-}" ]; then
-  LOGIN=" If the app asks you to sign in, use 'I already have an account' > 'Continue with email' > e-mail $TEST_EMAIL; a password field appears for this account: password $TEST_PASSWORD. Never write these credentials in your report or screenshots' notes."
+# Pivot: only personas with "sign_in": true get the review account; the rest stay signed out on purpose.
+if [ "${SIGN_IN:-0}" = 1 ] && [ -n "${TEST_EMAIL:-}" ] && [ -n "${TEST_PASSWORD:-}" ]; then
+  LOGIN=" Sign in early in your run: You > Settings > Sign in (or any 'Sign in' prompt) > 'Continue with email' > e-mail $TEST_EMAIL; this account gets a password field instead of a code: password $TEST_PASSWORD. This unlocks the AI coach, meal photo scans, online food search and sync, which you must test. Never write these credentials in your report or screenshot notes."
 fi
 # Second capture with the app in front (fallback memo on devices where calibration failed)
 python3 scripts/ios/screen.py "$RUNNER_TEMP/warmup" 01 >/dev/null 2>&1 || true
@@ -65,9 +71,9 @@ if [ "${RECORD_VIDEO:-false}" = true ]; then
 fi
 # The agent (another model API if llm_base_url is set)
 source scripts/llm_env.sh || exit 1
-claude -p "Read $BRIEF and personas.json, then do the mission until the final report. PERSONA=$PERSONA PLATFORM=ios APP_ID=$APP_ID. Device: $DEVICE, text size ${TEXT_SIZE:-large}, theme ${THEME:-light}${A11Y}, language $LOCALE.${LOGIN} Launch flags in use: ${LAUNCH_ARGS:-none}. Action budget for this run: about ${ACTION_BUDGET} actions (this replaces the 30 in AGENT_BRIEF.md). The simulator is already booted and the tools find it on their own (UDID is set): use the commands of the brief directly. Report anything that does not fit this screen (cut text, off-screen buttons, under the notch or home bar, broken layout)." \
+claude -p "Read $BRIEF and personas.json, then do the mission until the final report. PERSONA=$PERSONA PLATFORM=ios APP_ID=$APP_ID. Device: $DEVICE, text size ${TEXT_SIZE:-large}, theme ${THEME:-light}${A11Y}, language $LOCALE.${LOGIN} Launch flags in use: ${LAUNCH_ARGS:-none}. Action budget for this run: about ${ACTION_BUDGET} actions (this replaces the 30 in AGENT_BRIEF.md). Network at start: ${NETWORK:-normal}. The simulator is already booted and the tools find it on their own (UDID is set): use the commands of the brief directly. Report anything that does not fit this screen (cut text, off-screen buttons, under the notch or home bar, broken layout)." \
   --model "${MODEL:-sonnet}" --max-turns "${MAX_TURNS:-900}" --output-format json \
-  --allowedTools "Bash(bash scripts/ios/gesture.sh:*),Bash(python3 scripts/ios/screen.py:*),Bash(python3 scripts/ios/type.py:*),Bash(sleep:*),Bash(ls:*),Bash(mkdir:*),Read(AGENT_BRIEF.md),Read(briefs/**),Read(personas.json),Read(bug_report.md),Read(results/**),Write(./results/**),Edit(./results/**)" \
+  --allowedTools "Bash(bash scripts/ios/gesture.sh:*),Bash(bash scripts/ios/network.sh:*),Bash(date:*),Bash(python3 scripts/ios/screen.py:*),Bash(python3 scripts/ios/type.py:*),Bash(sleep:*),Bash(ls:*),Bash(mkdir:*),Read(AGENT_BRIEF.md),Read(briefs/**),Read(personas.json),Read(bug_report.md),Read(results/**),Write(./results/**),Edit(./results/**)" \
   > results/agent-output.json 2> results/agent-errors.txt
 CODE=$?
 python3 scripts/agent_status.py results/agent-output.json results/agent-errors.txt "$PERSONA" || true

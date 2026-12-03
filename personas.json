@@ -231,7 +231,8 @@
       "ios": 26,
       "text_size": "extra-extra-extra-large",
       "theme": "light"
-    }
+    },
+    "sign_in": true
   },
   {
     "id": "yuki",
@@ -248,7 +249,8 @@
       "ios": 26,
       "text_size": "medium",
       "theme": "dark"
-    }
+    },
+    "sign_in": true
   },
   {
     "id": "amira",
@@ -352,7 +354,8 @@
       "ios": 26,
       "text_size": "extra-large",
       "theme": "light"
-    }
+    },
+    "sign_in": true
   },
   {
     "id": "tom",
@@ -470,7 +473,8 @@
       "ios": 26,
       "text_size": "large",
       "theme": "light"
-    }
+    },
+    "sign_in": true
   },
   {
     "id": "marcus",
@@ -487,7 +491,8 @@
       "ios": 26,
       "text_size": "extra-large",
       "theme": "dark"
-    }
+    },
+    "sign_in": true
   },
   {
     "id": "hana",
@@ -522,7 +527,8 @@
       "ios": 26,
       "text_size": "extra-extra-large",
       "theme": "light"
-    }
+    },
+    "sign_in": true
   },
   {
     "id": "lea",
@@ -559,5 +565,339 @@
       "text_size": "large",
       "theme": "light"
     }
+  },
+  {
+    "id": "tariq",
+    "platform": "ios",
+    "profile": "Delivery rider, 23, en-GB, patchy signal all day, opens the app in a dead zone.",
+    "goal": "No internet from the start (network off). Use every part of the app: what works offline, what fails, and what each failure says. Log food from the built-in list, a workout, water, a task. Note any spinner that never ends and any screen that looks broken instead of saying 'offline'.",
+    "locale": "en-GB",
+    "geo": [
+      51.5072,
+      -0.1276
+    ],
+    "device": {
+      "simulator": "iPhone 17",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "network": "off"
+  },
+  {
+    "id": "bea",
+    "platform": "ios",
+    "profile": "Commuter, 30, en-US, on a slow train connection, impatient.",
+    "goal": "Slow network from the start. Sign in, then time every action that talks to the server: sign-in itself, food search online, a meal photo scan up to the camera, a coach message and its reply, plan regeneration ('Adjust with the crew'), sync after logging. For each: seconds until something visibly happens and seconds until it finishes (use `date +%s` before and after), and whether there is a loading state.",
+    "locale": "en-US",
+    "geo": [
+      40.7128,
+      -74.006
+    ],
+    "device": {
+      "simulator": "iPhone 16e",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "network": "slow",
+    "sign_in": true,
+    "actions": 80
+  },
+  {
+    "id": "kwame",
+    "platform": "ios",
+    "profile": "Engineer, 28, en-GB, loses signal on the underground halfway through using the app.",
+    "goal": "Signed in, normal network first: log breakfast via online search and send a coach message. After about 20 actions run `bash scripts/ios/network.sh off`, keep using the app (log lunch, finish a workout, tick tasks, send a coach message), then `bash scripts/ios/network.sh on` and check that everything done offline is still there, the coach message was sent or clearly failed, and nothing duplicated.",
+    "locale": "en-GB",
+    "geo": [
+      51.5155,
+      -0.0922
+    ],
+    "device": {
+      "simulator": "iPhone 17 Pro",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "network": "midway",
+    "sign_in": true,
+    "actions": 80
+  },
+  {
+    "id": "sofia",
+    "platform": "ios",
+    "profile": "Student, 20, es-ES, on campus Wi-Fi that drops requests.",
+    "goal": "Flaky network (the app simulates it: some requests wait seconds, one in three times out). Signed in. Repeat each server action 2–3 times (food search, coach, scan, refresh) and report how errors and retries are shown, whether anything is lost, and whether a stuck state can be escaped.",
+    "locale": "es-ES",
+    "geo": [
+      40.4168,
+      -3.7038
+    ],
+    "device": {
+      "simulator": "iPhone Air",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "launch_args": "-PivotScreen home -PivotQuiet 1 -PivotNet flaky",
+    "sign_in": true
+  },
+  {
+    "id": "jade",
+    "platform": "ios",
+    "profile": "Marketing manager, 33, en-GB, pays for Pro and expects it to feel premium.",
+    "goal": "The app treats you as Pro (no purchase). Signed in. Go through everything Pro unlocks: coach (limits/fair use), Style studio and outfit check, body scan entry, full History, nutrition reports 30/90/365, per-meal targets, Add to more days, Manage subscription. Report anything still locked, any upsell shown to a Pro user, and any Pro screen that is broken.",
+    "locale": "en-GB",
+    "geo": [
+      51.4545,
+      -2.5879
+    ],
+    "device": {
+      "simulator": "iPhone 17 Pro Max",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "dark"
+    },
+    "launch_args": "-PivotScreen home -PivotQuiet 1 -PivotPro 1",
+    "sign_in": true
+  },
+  {
+    "id": "luis",
+    "platform": "ios",
+    "profile": "Builder, 27, en-US, comes back after 9 days without opening the app.",
+    "goal": "Your history ended 9 days ago. Check how the app greets a returning user: streak lost or frozen, freezes used, today's plan (empty, stale, regenerated?), XP, characters (sleepy?), notifications. Then get back on track: make today's plan, log a meal and a workout, and see the streak restart.",
+    "locale": "en-US",
+    "geo": [
+      34.0522,
+      -118.2437
+    ],
+    "device": {
+      "simulator": "iPhone 17",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "launch_args": "-PivotScreen home -PivotQuiet 1 -PivotAwayDays 9"
+  },
+  {
+    "id": "maya",
+    "platform": "ios",
+    "profile": "A 16-year-old student in the UK setting the app up for the first time (role-play the age honestly in onboarding).",
+    "goal": "Real onboarding from Welcome. Enter a birthday that makes you 16. Check everything that should change for under-18s: calorie numbers and weight goals, paywall/offers, AI consent wording, any content that is adult-only. Report anything an under-18 sees that they shouldn't, or anything blocked that should be allowed.",
+    "locale": "en-GB",
+    "geo": [
+      52.2053,
+      0.1218
+    ],
+    "device": {
+      "simulator": "iPhone 16e",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "launch_args": ""
+  },
+  {
+    "id": "ben",
+    "platform": "ios",
+    "profile": "Privacy-minded teacher, 41, en-GB, says no to every permission and every optional step.",
+    "goal": "Real onboarding: skip or decline everything (AI consent, notifications, Health, Screen Time, sign-in, food setup). Then use the app for real and report what breaks, what nags you again, and whether each decline is respected and explained.",
+    "locale": "en-GB",
+    "geo": [
+      53.8008,
+      -1.5491
+    ],
+    "device": {
+      "simulator": "iPhone 17",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "launch_args": ""
+  },
+  {
+    "id": "ava",
+    "platform": "ios",
+    "profile": "Product designer, 26, en-US, picks every option and types long answers to see what breaks.",
+    "goal": "Real onboarding choosing every option, maximum goals, the longest names and notes; then 'I already have an account' to sign in partway, and check what happens to the answers you gave. Afterwards look at how your long inputs render everywhere (Home, Plan, You, Coach).",
+    "locale": "en-US",
+    "geo": [
+      37.7749,
+      -122.4194
+    ],
+    "device": {
+      "simulator": "iPhone Air",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "dark"
+    },
+    "launch_args": "",
+    "sign_in": true
+  },
+  {
+    "id": "greta",
+    "platform": "ios",
+    "profile": "Architect, 35, de-DE, only uses an iPad Pro 13\" with larger text.",
+    "goal": "iPad Pro 13-inch at accessibility-large. Calibrate taps first (see the brief). Cover Home (renders? scrolls?), Plan, Food search and diary, Train to a summary, You, Settings, paywall, Focus. Report layout problems in the iPhone-compatibility window and German formats.",
+    "locale": "de-DE",
+    "geo": [
+      52.52,
+      13.405
+    ],
+    "device": {
+      "simulator": "iPad Pro 13-inch (M4)",
+      "ios": 26,
+      "text_size": "accessibility-large",
+      "theme": "light"
+    },
+    "actions": 70
+  },
+  {
+    "id": "alfred",
+    "platform": "ios",
+    "profile": "Retired postman, 68, en-GB, uses the very largest text size on a small phone.",
+    "goal": "iPhone SE at the largest accessibility size. Pivot caps its text at a slightly smaller size on purpose: check every screen is readable, every button reachable and nothing overlaps. Log a meal, a workout set, water and a task.",
+    "locale": "en-GB",
+    "geo": [
+      50.9097,
+      -1.4044
+    ],
+    "device": {
+      "simulator": "iPhone SE (3rd generation)",
+      "ios": 26,
+      "text_size": "accessibility-extra-extra-extra-large",
+      "theme": "light"
+    }
+  },
+  {
+    "id": "nina",
+    "platform": "ios",
+    "profile": "Graphic designer, 29, fr-FR, low vision: dark mode, increased contrast, reduce motion.",
+    "goal": "Dark mode with Increase Contrast and Reduce Motion. Check contrast of every text and control, focus rings, states that rely on colour or animation, and that nothing important only appears through motion (confetti, fly-to-target XP).",
+    "locale": "fr-FR",
+    "geo": [
+      48.8566,
+      2.3522
+    ],
+    "device": {
+      "simulator": "iPhone 17 Pro",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "dark",
+      "reduce_motion": true,
+      "increase_contrast": true
+    }
+  },
+  {
+    "id": "haruto",
+    "platform": "ios",
+    "profile": "Salaryman, 34, ja-JP, logs Japanese food and talks to the coach in Japanese.",
+    "goal": "Signed in. Search Japanese foods (in Japanese and romaji), log them, ask the coach in Japanese, check number/date formats, long Japanese text in tasks and notes.",
+    "locale": "ja-JP",
+    "geo": [
+      35.6762,
+      139.6503
+    ],
+    "device": {
+      "simulator": "iPhone 17",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "sign_in": true
+  },
+  {
+    "id": "nour",
+    "platform": "ios",
+    "profile": "Pharmacist, 31, ar-SA, Arabic system language.",
+    "goal": "Signed in. The app is English and laid out left-to-right on purpose for v1. Check it is consistently LTR everywhere (no half-mirrored screens), that Arabic input in tasks, food search and coach works, and how dates/numbers look.",
+    "locale": "ar-SA",
+    "geo": [
+      24.7136,
+      46.6753
+    ],
+    "device": {
+      "simulator": "iPhone 17 Pro Max",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "sign_in": true
+  },
+  {
+    "id": "owen",
+    "platform": "ios",
+    "profile": "Junior doctor, 27, en-GB, uses the app for a whole day from wake to sleep.",
+    "goal": "One full day, in order: morning check of the plan, breakfast (search), water, a workout with 4 exercises, lunch via Quick add, a focus session, tick tasks, coach question in the afternoon, dinner, manual sleep log, wind down. At the end, check that every total (calories, protein, water, XP, rings, streak, tasks done) matches what you did.",
+    "locale": "en-GB",
+    "geo": [
+      53.4084,
+      -2.9916
+    ],
+    "device": {
+      "simulator": "iPhone 17",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "sign_in": true,
+    "actions": 150
+  },
+  {
+    "id": "ines",
+    "platform": "ios",
+    "profile": "Nurse, 32, pt-BR, a whole day on a slow connection.",
+    "goal": "Same full day as a real user (plan, meals, water, workout, focus, tasks, coach, sleep) on a slow network, signed in. Note every wait over 2 seconds with what you were doing, and check totals at the end.",
+    "locale": "pt-BR",
+    "geo": [
+      -23.5505,
+      -46.6333
+    ],
+    "device": {
+      "simulator": "iPhone 16e",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "network": "slow",
+    "sign_in": true,
+    "actions": 150
+  },
+  {
+    "id": "dex2",
+    "platform": "ios",
+    "profile": "QA engineer, 31, en-US, a second break-it run that avoids what the first one did.",
+    "goal": "Break it differently from a normal user: random order of screens, switch tabs mid-animation, open a sheet from inside a sheet, background during transitions, paste emoji and RTL text into every field, very large and negative numbers in sets, food amounts and goals. Record exact inputs and results.",
+    "locale": "en-US",
+    "geo": [
+      47.6062,
+      -122.3321
+    ],
+    "device": {
+      "simulator": "iPhone 17 Pro",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "dark"
+    },
+    "actions": 90
+  },
+  {
+    "id": "noah2",
+    "platform": "ios",
+    "profile": "Sales rep, 41, en-US, imperial units, signed in, in a hurry.",
+    "goal": "Imperial profile: every weight must be in lb (logger fields, keyboard ± buttons, Previous, volume, summary, History, exercise charts) and height in ft/in, with no kg or stones anywhere. Log a full workout and a meal fast; report every place a metric unit or a stone appears.",
+    "locale": "en-US",
+    "geo": [
+      41.8781,
+      -87.6298
+    ],
+    "device": {
+      "simulator": "iPhone 17 Pro Max",
+      "ios": 26,
+      "text_size": "large",
+      "theme": "light"
+    },
+    "sign_in": true
   }
 ]

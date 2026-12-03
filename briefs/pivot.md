@@ -23,7 +23,7 @@ as a bug, but do report it if you cannot reach Plan at all.
 
 ## How the app was launched for you
 - Launch flags are printed in your mission line (`Launch flags in use: ...`).
-- `-PivotScreen home -PivotQuiet 1`: the app opened straight on Home with two weeks of demo data
+- `-PivotScreen home -PivotQuiet 1` (optionally `-PivotPro 1` = treated as Pro, `-PivotAwayDays N` = your history ended N days ago, `-PivotNet flaky`): the app opened straight on Home with two weeks of demo data
   (user "Alex", 24) and **no sign-in**. Onboarding was skipped. Server features (AI coach, meal
   scans, workout builder) have no account behind them: when they fail, report HOW they fail
   (clear message vs spinner forever vs crash), not that they fail. `-PivotQuiet` is meant to
@@ -79,6 +79,22 @@ position, then `dismiss-sheet`, then a tap on the dimmed area above it, before y
    tappable? Does "Save N%" match the two visible prices? Close → the one-time offer → "No thanks".
 9. **Background and return** (`home`, then `open`) mid-sheet, mid-workout, mid-typing: state kept?
 10. **Your persona's own goal** from personas.json.
+
+## Network, timing and sign-in (final round)
+- Your mission line says `Network at start:`. `off` = the app's server is unreachable; `slow` = ~128 kbit/s with
+  +600 ms; `midway` = normal until your goal tells you to cut it. You can change it any time with
+  `bash scripts/ios/network.sh off | slow | on` (only the app's own server is affected; your tools keep working).
+  `-PivotNet flaky` in the launch flags means the app itself drops or delays requests.
+- Timing: run `date +%s` right before the tap and right after the screenshot that shows the result. Report a
+  **Timing table**: action, network, seconds to first visible response, seconds to done, loading state shown (y/n).
+  Anything over 2 s without a loading state, or over 10 s at all, is at least Minor; a spinner that never ends or
+  an error with no way out is Major.
+- Offline behaviour to judge: does the app say it is offline, keep what you logged, let you retry, and sync it
+  when the network is back without duplicates?
+- If your mission line contains sign-in details, sign in early (it unlocks the AI coach, meal scans, online
+  food search and sync, which you must cover). If it doesn't, stay signed out: that is deliberate.
+- Every button you meet: press it once and say if it did nothing. Add a **Buttons** line per screen in your
+  coverage table: pressed / did nothing / broken.
 
 ## What counts as a bug here (severity)
 - **Blocker**: crash, frozen screen, cannot leave a screen, data lost (a logged set, a typed
